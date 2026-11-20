@@ -1,0 +1,9 @@
+results/
+resources/
+logs/
+figures/
+tools/
+.snakemake/
+__pycache__/
+*.pyc
+template.sbt

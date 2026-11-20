@@ -1,0 +1,9 @@
+name: orthofinder
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - orthofinder=3.1.5
+  - diamond=2.2.8
+  - muscle=5.3
+  - fasttree=2.2.0

@@ -1,0 +1,15 @@
+name: hic
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.11
+  - bwa=0.7.17
+  - samtools=1.18
+  - pairtools>=1.0
+  - cooler>=0.9
+  - pigz
+  - numpy
+  - matplotlib
+  - h5py

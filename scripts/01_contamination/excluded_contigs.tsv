@@ -1,0 +1,4 @@
+seq_id	length_bp	div	top_tax_name	agg_cont_cov_pct	action
+unanchor48	44597	prok:b-proteobacteria	Methylophilus methylotrophus	68	EXCLUDE
+unanchor49	133248	prok:b-proteobacteria	Methylotenera sp.	75	EXCLUDE
+unanchor54	59248	prok:g-proteobacteria	Oceanobacter sp.	86	EXCLUDE

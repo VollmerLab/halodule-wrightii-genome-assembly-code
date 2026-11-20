@@ -1,0 +1,15 @@
+# Settings for the Snakemake workflow (Snakefile).
+
+assembly:
+  # Symlink to the provider assembly, created by scripts/00_setup.sh
+  fasta: "resources/reference/halodule.chromosome.fa"
+
+comparative:
+  # Genome assemblies downloaded from NCBI. Only the Z. marina download also
+  # supplies the annotation; see README.md for the PSB Ghent annotation files.
+  ncbi_genomes:
+    cymodocea_nodosa: "GCA_964274905.3"
+    posidonia_oceanica: "GCA_037176725.1"
+    zostera_marina: "GCA_001185155.1"
+  ncbi_annotation:
+    - zostera_marina

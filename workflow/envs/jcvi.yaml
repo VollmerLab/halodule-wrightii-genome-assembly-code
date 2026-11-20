@@ -1,0 +1,18 @@
+name: jcvi
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python>=3.9
+  - setuptools<70  # pkg_resources absent in setuptools>=70; jcvi 1.4.25 requires it
+  - last
+  - blast>=2.12
+  - biopython>=1.79
+  - matplotlib-base>=3.5
+  - networkx>=2.6
+  - numpy>=1.21,<2
+  - scipy>=1.7
+  - pip
+  - pip:
+    - jcvi==1.4.25
