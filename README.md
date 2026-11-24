@@ -23,7 +23,7 @@ profiles/slurm/           SLURM profile
 |---|---|
 | `contamination.smk` | reference link; FCS-adaptor and FCS-GX screening; removal of the contaminant contigs and the genes on them; one protein per gene |
 | `genome_qc.smk` | assembly statistics, QUAST, BUSCO, Merqury QV and k-mer completeness, GenomeScope2 |
-| `comparative.smk` | NCBI downloads, JCVI synteny with each comparison species, dot plots, H. wrightii–C. nodosa macrosynteny |
+| `comparative.smk` | comparison-species downloads, JCVI synteny with each comparison species, dot plots, H. wrightii–C. nodosa macrosynteny |
 | `synteny_ks.smk` | self-synteny, self-synteny Ks, H. wrightii–C. nodosa Ks |
 | `orthology.smk` | OrthoFinder (5 species; 6 species with H. pinifolia), CAFE5, FDR correction, GO/InterPro/Pfam enrichment |
 | `hic.smk` | Hi-C alignment, pairs, contact matrix |
@@ -33,13 +33,12 @@ profiles/slurm/           SLURM profile
 ## Inputs
 
 All input locations are set in `config/config.yaml`; edit them to match your system.
-By default they point to `data/` and `tools/` in the repository (both ignored by git):
+By default they point to `data/`, `genomes/` and `tools/` in the repository (ignored by git):
 
 | Setting | Input |
 |---|---|
 | `data_dir` | sequencing-provider data: assembly, annotation, raw Illumina WGS and Hi-C reads (paths inside it under `data_files:`) |
-| `psb:` | *Cymodocea nodosa*, *Posidonia oceanica*, *Thalassia testudinum* and *Halodule pinifolia* annotations (GFF3, proteins) and *C. nodosa* CDS from the PSB Ghent Seagrass Database (bioinformatics.psb.ugent.be/gdb/seagrasses/) |
-| `comparative:` | NCBI accessions of the comparison-species genomes (downloaded by the workflow; the *Zostera marina* annotation comes from the same download) |
+| `species:` | comparison-species genomes (NCBI) and annotations (GFF3, proteins; *C. nodosa* CDS) from NCBI (*Zostera marina*) and the PSB Ghent Seagrass Database (bioinformatics.psb.ugent.be/gdb/seagrasses/). Each entry is a URL or a local path; files are stored in `genomes_dir`. An empty entry means the file is placed in `genomes_dir` by hand |
 | `fcs:` | NCBI FCS installation and FCS-GX database (downloaded by the workflow if missing; ~500 GB). FCS-GX needs ~500 GB RAM; `run: false` skips the screening. The cleanup uses `config/excluded_contigs.tsv` either way |
 | `genbank:` | NCBI `table2asn` and submission template (https://submit.ncbi.nlm.nih.gov/genbank/template/submission/); an empty template skips the `.sqn` step |
 | `partitions:` | SLURM partition names |

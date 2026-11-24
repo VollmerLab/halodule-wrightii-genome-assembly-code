@@ -5,6 +5,7 @@
 # All input locations are set in config/config.yaml.
 
 import os
+import re
 
 configfile: "config/config.yaml"
 

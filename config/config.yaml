@@ -14,21 +14,6 @@ data_files:
   illumina_r2: "Data/Illumina_WGS/1.rawdata/HSG_1A-HSG_1A/HSG_1A_2.fq.gz"
   hic_dir: "Data/hic_rawdata"   # Halodule-wrightii-{1,2}_{1,2}.fq.gz
 
-# Comparison-species annotations from the PSB Ghent Seagrass Database
-# (bioinformatics.psb.ugent.be/gdb/seagrasses/), downloaded manually
-psb:
-  gff:
-    cymodocea_nodosa: "data/psb/cymodocea_nodosa.gff3"
-    posidonia_oceanica: "data/psb/posidonia_oceanica.gff3"
-    thalassia_testudinum: "data/psb/thalassia_testudinum.gff3"
-    halodule_pinifolia: "data/psb/halodule_pinifolia.gff3"
-  proteins:
-    cymodocea_nodosa: "data/psb/cymodocea_nodosa.pep.fa"
-    posidonia_oceanica: "data/psb/posidonia_oceanica.pep.fa"
-    thalassia_testudinum: "data/psb/thalassia_testudinum.pep.fa"
-    halodule_pinifolia: "data/psb/halodule_pinifolia.pep.fa"
-  cymodocea_nodosa_cds: "data/psb/cymodocea_nodosa.cds.fa"
-
 # NCBI FCS (contamination screening). FCS-GX needs the ~500 GB "all" database
 # and ~500 GB RAM; the database is downloaded only if gxdb has no all.gxi.
 # Set run: false to skip the screening; the contigs removed in the cleanup step
@@ -40,15 +25,36 @@ fcs:
   taxid: 13078                  # Halodule wrightii
   gxdb_manifest: "https://ncbi-fcs-gx.s3.amazonaws.com/gxdb/latest/all.manifest"
 
-# Comparison-species genome assemblies downloaded from NCBI. Only the Z. marina
-# download also supplies the annotation.
-comparative:
-  ncbi_genomes:
-    cymodocea_nodosa: "GCA_964274905.3"
-    posidonia_oceanica: "GCA_037176725.1"
-    zostera_marina: "GCA_001185155.1"
-  ncbi_annotation:
-    - zostera_marina
+# Comparison-species genomes and annotations, stored in genomes_dir as
+# {species}.genome.fa, {species}.gff3, {species}.pep.fa and {species}.cds.fa.
+# Each entry is a URL (downloaded; .gz files are decompressed) or a local path
+# (copied). Genomes are from NCBI; annotations are from NCBI (Z. marina) and the
+# PSB Ghent Seagrass Database (bioinformatics.psb.ugent.be/gdb/seagrasses/).
+# If you already have a file, either set its entry to the local path, e.g.
+#     gff: "/path/to/cymodocea_nodosa.gff3"
+# or leave the entry empty and put the file in genomes_dir under the name above.
+genomes_dir: "genomes"
+
+species:
+  cymodocea_nodosa:
+    genome: "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/964/274/905/GCA_964274905.3_laCymNodo2.3/GCA_964274905.3_laCymNodo2.3_genomic.fna.gz"
+    gff: ""        # PSB
+    pep: ""        # PSB
+    cds: ""        # PSB (used for Ks)
+  posidonia_oceanica:
+    genome: "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/037/176/725/GCA_037176725.1_Posidonia_oceanica_var._Po_2_version_1.0/GCA_037176725.1_Posidonia_oceanica_var._Po_2_version_1.0_genomic.fna.gz"
+    gff: ""        # PSB
+    pep: ""        # PSB
+  zostera_marina:
+    genome: "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/001/185/155/GCA_001185155.1_Zosma_marina.v.2.1/GCA_001185155.1_Zosma_marina.v.2.1_genomic.fna.gz"
+    gff: "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/001/185/155/GCA_001185155.1_Zosma_marina.v.2.1/GCA_001185155.1_Zosma_marina.v.2.1_genomic.gff.gz"
+    pep: "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/001/185/155/GCA_001185155.1_Zosma_marina.v.2.1/GCA_001185155.1_Zosma_marina.v.2.1_protein.faa.gz"
+  thalassia_testudinum:
+    gff: ""        # PSB
+    pep: ""        # PSB
+  halodule_pinifolia:
+    gff: ""
+    pep: ""
 
 busco_lineage: "embryophyta_odb10"
 kmer_size: 21

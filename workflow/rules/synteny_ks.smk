@@ -76,12 +76,13 @@ rule interspecies_ks:
         anchors = JCVI_DIR + "/halo.cymodocea_nodosa.anchors",
         cds1 = JCVI_DIR + "/halo.cds",
         pep1 = JCVI_DIR + "/halo.pep",
-        cds2 = COMP_DIR + "/cds/Cymodocea_nodosa.cds.fa",
+        cds2 = GENOMES_DIR + "/cymodocea_nodosa.cds.fa",
         pep2 = JCVI_DIR + "/cymodocea_nodosa.pep",
     output:
         JCVI_DIR + "/halo_cymo.ks",
     params:
         wdir = JCVI_DIR,
+        cds2 = lambda wc, input: os.path.abspath(input.cds2),
     threads: 16
     resources:
         partition = PART["long"],
@@ -91,7 +92,7 @@ rule interspecies_ks:
     shell:
         """
         cd {params.wdir}
-        cat halo.cds ../cds/Cymodocea_nodosa.cds.fa > halo_cymo.cds
+        cat halo.cds {params.cds2:q} > halo_cymo.cds
         cat halo.pep cymodocea_nodosa.pep > halo_cymo.pep
         grep -v '^#' halo.cymodocea_nodosa.anchors | awk 'NF>=2{{print $1"\\t"$2}}' > halo_cymo.pairs
         python -m jcvi.compara.ks prepare halo_cymo.pairs halo_cymo.cds halo_cymo.pep \

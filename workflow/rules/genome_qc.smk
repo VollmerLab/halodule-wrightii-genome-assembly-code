@@ -6,7 +6,7 @@ LINEAGE = config["busco_lineage"]
 K = config["kmer_size"]
 BUSCO_COMPARATIVE = ["cymodocea_nodosa", "halodule_pinifolia", "posidonia_oceanica",
                      "thalassia_testudinum", "zostera_marina"]
-QUAST_COMPARATIVE = list(config["comparative"]["ncbi_genomes"])
+QUAST_COMPARATIVE = [sp for sp, files in config["species"].items() if "genome" in files]
 
 
 rule assembly_stats:
@@ -45,7 +45,7 @@ rule quast:
 
 rule quast_comparative:
     input:
-        "results/comparative/genomes/{species}.fa",
+        config["genomes_dir"] + "/{species}.genome.fa",
     output:
         f"{QC_DIR}/quast_comparative/{{species}}/report.txt",
     params:
@@ -63,7 +63,7 @@ rule quast_comparative:
 def busco_input(wc):
     if wc.name == "Halodule_wrightii":
         return CLEAN_PRIMARY_PEP
-    return f"results/comparative/proteins/{wc.name}.pep.fa"
+    return f"{GENOMES_DIR}/{wc.name}.pep.fa"
 
 
 rule busco:

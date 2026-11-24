@@ -1,8 +1,8 @@
 # Comparative synteny with JCVI (MCScan): H. wrightii against each comparison
 # species, pairwise dot plots, and the H. wrightii-C. nodosa macrosynteny plot.
 #
-# Annotations of C. nodosa, P. oceanica, T. testudinum and H. pinifolia are the
-# PSB Ghent Seagrass Database files set under psb: in config/config.yaml.
+# Comparison-species genomes and annotations are set under species: in
+# config/config.yaml and stored in genomes_dir.
 # H. pinifolia was included to evaluate its annotation and was excluded from the
 # final comparative dataset.
 
@@ -11,7 +11,17 @@ COMP_DIR = "results/comparative"
 HALODULE_GFF = f"{GENE_DIR}/seagrass_seagrass.Genome.V1.gff3"
 HALODULE_PEP = f"{GENE_DIR}/seagrass_seagrass.Genome.V1.pep"
 
-NCBI_GENOMES = config["comparative"]["ncbi_genomes"]
+GENOMES_DIR = config["genomes_dir"]
+SPECIES = config["species"]
+FILE_SUFFIX = {"genome": "genome.fa", "gff": "gff3", "pep": "pep.fa", "cds": "cds.fa"}
+# Files with a URL or path in the config; any other file is expected to be
+# placed in genomes_dir by hand
+FETCH = {
+    f"{sp}.{FILE_SUFFIX[kind]}": src
+    for sp, files in SPECIES.items()
+    for kind, src in files.items()
+    if src
+}
 
 # GFF feature/key used to build the JCVI BED for each annotation source
 JCVI_GFF_ARGS = {
@@ -27,73 +37,31 @@ wildcard_constraints:
     species = "|".join(SYNTENY_SPECIES),
 
 
-rule download_ncbi_genome:
-    """Download a genome assembly (and, where available, its annotation) from NCBI."""
+rule fetch_comparative:
+    """Download (URL) or copy (local path) a comparison-species file into genomes_dir."""
+    input:
+        lambda wc: [] if FETCH[wc.file].startswith(("http://", "https://", "ftp://")) else FETCH[wc.file],
     output:
-        zip    = COMP_DIR + "/downloads/{species}.zip",
-        genome = COMP_DIR + "/genomes/{species}.fa",
+        GENOMES_DIR + "/{file}",
     params:
-        acc     = lambda wc: NCBI_GENOMES[wc.species],
-        workdir = COMP_DIR + "/downloads/{species}",
+        src = lambda wc: FETCH[wc.file],
+    wildcard_constraints:
+        file = "|".join(re.escape(f) for f in FETCH) or "^$",
     resources:
-        mem_mb = 8000,
+        mem_mb = 4000,
         time   = "03:00:00",
     shell:
         """
-        mkdir -p {params.workdir} results/comparative/genomes
-        curl -L --retry 5 --retry-delay 30 --max-time 3600 \
-            "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/{params.acc}/download?include_annotation_type=GENOME_FASTA&include_annotation_type=GENOME_GFF&include_annotation_type=PROT_FASTA" \
-            -o {output.zip}
-        unzip -o {output.zip} -d {params.workdir}/
-        find {params.workdir}/ncbi_dataset/data/{params.acc}/ -name "*.fna" | head -1 | \
-            xargs -I{{}} cp {{}} {output.genome}
-        """
-
-
-rule psb_annotation:
-    """Annotation (GFF3 and proteins) from the PSB Ghent Seagrass Database."""
-    input:
-        gff = lambda wc: config["psb"]["gff"][wc.species],
-        pep = lambda wc: config["psb"]["proteins"][wc.species],
-    output:
-        gff = COMP_DIR + "/gff/{species}.gff3",
-        pep = COMP_DIR + "/proteins/{species}.pep.fa",
-    wildcard_constraints:
-        species = "|".join(config["psb"]["gff"]),
-    shell:
-        """
-        cp {input.gff} {output.gff}
-        cp {input.pep} {output.pep}
-        """
-
-
-rule psb_cds:
-    """C. nodosa CDS from the PSB Ghent Seagrass Database (for Ks)."""
-    input:
-        config["psb"]["cymodocea_nodosa_cds"],
-    output:
-        COMP_DIR + "/cds/Cymodocea_nodosa.cds.fa",
-    shell:
-        "cp {input} {output}"
-
-
-rule ncbi_annotation:
-    """Annotation (GFF3 and proteins) from the NCBI download (Z. marina)."""
-    input:
-        zip = COMP_DIR + "/downloads/{species}.zip",
-    output:
-        gff = COMP_DIR + "/gff/{species}.gff3",
-        pep = COMP_DIR + "/proteins/{species}.pep.fa",
-    params:
-        acc     = lambda wc: NCBI_GENOMES[wc.species],
-        workdir = COMP_DIR + "/downloads/{species}",
-    wildcard_constraints:
-        species = "|".join(config["comparative"]["ncbi_annotation"]),
-    shell:
-        """
-        mkdir -p results/comparative/gff results/comparative/proteins
-        cp {params.workdir}/ncbi_dataset/data/{params.acc}/genomic.gff {output.gff}
-        cp {params.workdir}/ncbi_dataset/data/{params.acc}/protein.faa {output.pep}
+        case "{params.src}" in
+            http://*|https://*|ftp://*)
+                curl -L --retry 5 --retry-delay 30 --max-time 3600 "{params.src}" -o {output}.download ;;
+            *)
+                cp "{params.src}" {output}.download ;;
+        esac
+        case "{params.src}" in
+            *.gz) gunzip -c {output}.download > {output} && rm {output}.download ;;
+            *)    mv {output}.download {output} ;;
+        esac
         """
 
 
@@ -121,8 +89,8 @@ rule prep_halodule_jcvi:
 rule prep_comparative_jcvi:
     """Comparison-species annotation as JCVI BED and protein FASTA with short headers."""
     input:
-        gff = COMP_DIR + "/gff/{species}.gff3",
-        pep = COMP_DIR + "/proteins/{species}.pep.fa",
+        gff = GENOMES_DIR + "/{species}.gff3",
+        pep = GENOMES_DIR + "/{species}.pep.fa",
     output:
         bed = COMP_DIR + "/jcvi/{species}.bed",
         pep = COMP_DIR + "/jcvi/{species}.pep",
