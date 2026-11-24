@@ -7,3 +7,4 @@ tools/
 __pycache__/
 *.pyc
 template.sbt
+data/

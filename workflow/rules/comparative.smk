@@ -1,17 +1,15 @@
 # Comparative synteny with JCVI (MCScan): H. wrightii against each comparison
 # species, pairwise dot plots, and the H. wrightii-C. nodosa macrosynteny plot.
 #
-# Inputs not downloaded by this workflow (PSB Ghent Seagrass Database,
-# bioinformatics.psb.ugent.be/gdb/seagrasses/), placed as
-#   results/comparative/gff/{species}.gff3
-#   results/comparative/proteins/{species}.pep.fa
-# for cymodocea_nodosa, posidonia_oceanica, thalassia_testudinum and
-# halodule_pinifolia. H. pinifolia was included to evaluate its assembly and
-# was excluded from the final comparative dataset.
+# Annotations of C. nodosa, P. oceanica, T. testudinum and H. pinifolia are the
+# PSB Ghent Seagrass Database files set under psb: in config/config.yaml.
+# H. pinifolia was included to evaluate its annotation and was excluded from the
+# final comparative dataset.
 
 COMP_DIR = "results/comparative"
-HALODULE_GFF = f"{ANNOTATION_DIR}/seagrass_seagrass.Genome.V1.gff3"
-HALODULE_PEP = f"{ANNOTATION_DIR}/seagrass_seagrass.Genome.V1.pep"
+# Synteny uses the provider annotation (all isoforms)
+HALODULE_GFF = f"{GENE_DIR}/seagrass_seagrass.Genome.V1.gff3"
+HALODULE_PEP = f"{GENE_DIR}/seagrass_seagrass.Genome.V1.pep"
 
 NCBI_GENOMES = config["comparative"]["ncbi_genomes"]
 
@@ -24,6 +22,9 @@ JCVI_GFF_ARGS = {
     "halodule_pinifolia":   "--feature gene --key ID",
 }
 SYNTENY_SPECIES = list(JCVI_GFF_ARGS)
+
+wildcard_constraints:
+    species = "|".join(SYNTENY_SPECIES),
 
 
 rule download_ncbi_genome:
@@ -47,6 +48,33 @@ rule download_ncbi_genome:
         find {params.workdir}/ncbi_dataset/data/{params.acc}/ -name "*.fna" | head -1 | \
             xargs -I{{}} cp {{}} {output.genome}
         """
+
+
+rule psb_annotation:
+    """Annotation (GFF3 and proteins) from the PSB Ghent Seagrass Database."""
+    input:
+        gff = lambda wc: config["psb"]["gff"][wc.species],
+        pep = lambda wc: config["psb"]["proteins"][wc.species],
+    output:
+        gff = COMP_DIR + "/gff/{species}.gff3",
+        pep = COMP_DIR + "/proteins/{species}.pep.fa",
+    wildcard_constraints:
+        species = "|".join(config["psb"]["gff"]),
+    shell:
+        """
+        cp {input.gff} {output.gff}
+        cp {input.pep} {output.pep}
+        """
+
+
+rule psb_cds:
+    """C. nodosa CDS from the PSB Ghent Seagrass Database (for Ks)."""
+    input:
+        config["psb"]["cymodocea_nodosa_cds"],
+    output:
+        COMP_DIR + "/cds/Cymodocea_nodosa.cds.fa",
+    shell:
+        "cp {input} {output}"
 
 
 rule ncbi_annotation:
@@ -128,7 +156,7 @@ rule jcvi_synteny:
         wdir = COMP_DIR + "/jcvi",
     threads: 16
     resources:
-        partition = "longq7",
+        partition = PART["long"],
         mem_mb    = 32000,
         time      = "48:00:00",
     shell:
@@ -216,12 +244,8 @@ LAYOUT
         """
 
 
-rule comparative_complete:
+rule comparative_all:
     input:
         expand(COMP_DIR + "/figures/dotplot_halo_{species}.pdf", species=SYNTENY_SPECIES),
         expand(COMP_DIR + "/jcvi/halo.{species}.anchors.simple", species=SYNTENY_SPECIES),
         COMP_DIR + "/figures/macrosynteny_halo_cymo.pdf",
-    output:
-        COMP_DIR + "/COMPARATIVE_COMPLETE",
-    shell:
-        "touch {output}"

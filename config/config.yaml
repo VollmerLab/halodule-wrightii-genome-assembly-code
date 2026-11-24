@@ -1,15 +1,68 @@
-# Settings for the Snakemake workflow (Snakefile).
+# Settings for the Snakemake workflow. Edit the paths below to where the inputs
+# are on your system (relative paths are relative to the repository root), then
+# run the whole workflow with:
+#     snakemake --profile profiles/slurm
 
-assembly:
-  # Symlink to the provider assembly, created by scripts/00_setup.sh
-  fasta: "resources/reference/halodule.chromosome.fa"
+# Input data directory: the sequencing-provider data (contains Data/ and result/)
+data_dir: "data"
 
+# Files inside data_dir
+data_files:
+  assembly: "result/assembly result/assembly_final.fasta"
+  annotation: "result/annotation_result"
+  illumina_r1: "Data/Illumina_WGS/1.rawdata/HSG_1A-HSG_1A/HSG_1A_1.fq.gz"
+  illumina_r2: "Data/Illumina_WGS/1.rawdata/HSG_1A-HSG_1A/HSG_1A_2.fq.gz"
+  hic_dir: "Data/hic_rawdata"   # Halodule-wrightii-{1,2}_{1,2}.fq.gz
+
+# Comparison-species annotations from the PSB Ghent Seagrass Database
+# (bioinformatics.psb.ugent.be/gdb/seagrasses/), downloaded manually
+psb:
+  gff:
+    cymodocea_nodosa: "data/psb/cymodocea_nodosa.gff3"
+    posidonia_oceanica: "data/psb/posidonia_oceanica.gff3"
+    thalassia_testudinum: "data/psb/thalassia_testudinum.gff3"
+    halodule_pinifolia: "data/psb/halodule_pinifolia.gff3"
+  proteins:
+    cymodocea_nodosa: "data/psb/cymodocea_nodosa.pep.fa"
+    posidonia_oceanica: "data/psb/posidonia_oceanica.pep.fa"
+    thalassia_testudinum: "data/psb/thalassia_testudinum.pep.fa"
+    halodule_pinifolia: "data/psb/halodule_pinifolia.pep.fa"
+  cymodocea_nodosa_cds: "data/psb/cymodocea_nodosa.cds.fa"
+
+# NCBI FCS (contamination screening). FCS-GX needs the ~500 GB "all" database
+# and ~500 GB RAM; the database is downloaded only if gxdb has no all.gxi.
+# Set run: false to skip the screening; the contigs removed in the cleanup step
+# are listed in config/excluded_contigs.tsv either way.
+fcs:
+  run: true
+  dir: "tools/fcs"               # fcs.py, run_fcsadaptor.sh and .sif images in bin/
+  gxdb: "tools/fcs/gxdb"
+  taxid: 13078                  # Halodule wrightii
+  gxdb_manifest: "https://ncbi-fcs-gx.s3.amazonaws.com/gxdb/latest/all.manifest"
+
+# Comparison-species genome assemblies downloaded from NCBI. Only the Z. marina
+# download also supplies the annotation.
 comparative:
-  # Genome assemblies downloaded from NCBI. Only the Z. marina download also
-  # supplies the annotation; see README.md for the PSB Ghent annotation files.
   ncbi_genomes:
     cymodocea_nodosa: "GCA_964274905.3"
     posidonia_oceanica: "GCA_037176725.1"
     zostera_marina: "GCA_001185155.1"
   ncbi_annotation:
     - zostera_marina
+
+busco_lineage: "embryophyta_odb10"
+kmer_size: 21
+
+# GenBank submission files (.sqn needs NCBI table2asn and a submission template,
+# https://submit.ncbi.nlm.nih.gov/genbank/template/submission/). Leave template
+# empty to skip the .sqn step.
+genbank:
+  template: ""                  # e.g. data/template.sbt
+  table2asn: "table2asn"        # on the PATH, or the full path to the binary
+
+# SLURM partitions: change to your cluster's partition names
+# (also the default partition in profiles/slurm/config.yaml)
+partitions:
+  short: "shortq7"
+  long: "longq7"
+  highmem: "longq7-vollmer"

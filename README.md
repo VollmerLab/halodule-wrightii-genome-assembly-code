@@ -1,7 +1,7 @@
-# Halodule wrightii genome: analysis code
+# Halodule wrightii genome: analysis workflow
 
-Code for the analyses of the *Halodule wrightii* chromosome-scale genome assembly
-(isolate HSG_1A).
+Snakemake workflow for the analyses of the *Halodule wrightii* chromosome-scale
+genome assembly (isolate HSG_1A).
 
 Data: BioProject PRJNA1541528 (SRA SRR41139170–SRR41139174), genome assembly
 JCFZQR000000000.
@@ -9,77 +9,67 @@ JCFZQR000000000.
 ## Layout
 
 ```
-config/            paths, species list, species tree
-scripts/00_setup.sh
-scripts/01_contamination/   FCS-adaptor and FCS-GX screening; removal of contaminant
-                            contigs and the genes on them
-scripts/02_genome_qc/       BUSCO, QUAST (comparison species), Merqury, GenomeScope2,
-                            assembly statistics
-Snakefile, workflow/        QUAST (H. wrightii) and JCVI comparative synteny
-scripts/03_synteny_ks/      self-synteny, self-synteny Ks and H. wrightii–C. nodosa Ks
-scripts/04_orthology_cafe5/ OrthoFinder, H. pinifolia orthogroup statistics, CAFE5,
-                            GO/InterPro/Pfam enrichment
-scripts/05_hic/             Hi-C contact map
-scripts/06_figures/         figure scripts
-scripts/07_genbank/         GenBank submission files
-workflow/envs/              conda environments
+Snakefile                 entry point
+config/config.yaml        input locations and settings
+config/excluded_contigs.tsv   contigs removed as contamination (FCS-GX EXCLUDE)
+config/species_tree_timetree.nwk   species tree for CAFE5
+workflow/rules/           rules, one file per stage
+workflow/scripts/         scripts called by the rules
+workflow/envs/            conda environments (created by Snakemake)
+profiles/slurm/           SLURM profile
 ```
+
+| Rule file | Stage |
+|---|---|
+| `contamination.smk` | reference link; FCS-adaptor and FCS-GX screening; removal of the contaminant contigs and the genes on them; one protein per gene |
+| `genome_qc.smk` | assembly statistics, QUAST, BUSCO, Merqury QV and k-mer completeness, GenomeScope2 |
+| `comparative.smk` | NCBI downloads, JCVI synteny with each comparison species, dot plots, H. wrightii–C. nodosa macrosynteny |
+| `synteny_ks.smk` | self-synteny, self-synteny Ks, H. wrightii–C. nodosa Ks |
+| `orthology.smk` | OrthoFinder (5 species; 6 species with H. pinifolia), CAFE5, FDR correction, GO/InterPro/Pfam enrichment |
+| `hic.smk` | Hi-C alignment, pairs, contact matrix |
+| `figures.smk` | figures |
+| `genbank.smk` | GenBank submission files |
 
 ## Inputs
 
-1. **Sequencing-provider delivery directory** (assembly, annotation, raw reads). Set
-   its location before running anything:
-   ```bash
-   export HALODULE_DELIVERY=/path/to/delivery
-   ```
-   Paths inside it are listed in `config/paths.sh`.
-2. **Comparison-species genomes and Z. marina annotation**: downloaded from NCBI
-   by the Snakemake workflow (accessions in `config/config.yaml`).
-3. **Comparison-species annotations from the PLAZA / PSB Ghent seagrass resources**
-   (*Cymodocea nodosa*, *Posidonia oceanica*, *Thalassia testudinum*,
-   *Halodule pinifolia*), downloaded manually and placed at:
-   ```
-   results/comparative/gff/{species}.gff3
-   results/comparative/proteins/{species}.pep.fa
-   results/comparative/cds/Cymodocea_nodosa.cds.fa
-   ```
-4. **NCBI FCS** (`fcs.py`, `run_fcsadaptor.sh` and images), at `tools/fcs` or `$FCS_DIR`.
+All input locations are set in `config/config.yaml`; edit them to match your system.
+By default they point to `data/` and `tools/` in the repository (both ignored by git):
 
-## Environments
-
-```bash
-for f in workflow/envs/*.yaml; do conda env create -n "$(basename "$f" .yaml)" -f "$f"; done
-```
+| Setting | Input |
+|---|---|
+| `data_dir` | sequencing-provider data: assembly, annotation, raw Illumina WGS and Hi-C reads (paths inside it under `data_files:`) |
+| `psb:` | *Cymodocea nodosa*, *Posidonia oceanica*, *Thalassia testudinum* and *Halodule pinifolia* annotations (GFF3, proteins) and *C. nodosa* CDS from the PSB Ghent Seagrass Database (bioinformatics.psb.ugent.be/gdb/seagrasses/) |
+| `comparative:` | NCBI accessions of the comparison-species genomes (downloaded by the workflow; the *Zostera marina* annotation comes from the same download) |
+| `fcs:` | NCBI FCS installation and FCS-GX database (downloaded by the workflow if missing; ~500 GB). FCS-GX needs ~500 GB RAM; `run: false` skips the screening. The cleanup uses `config/excluded_contigs.tsv` either way |
+| `genbank:` | NCBI `table2asn` and submission template (https://submit.ncbi.nlm.nih.gov/genbank/template/submission/); an empty template skips the `.sqn` step |
+| `partitions:` | SLURM partition names |
 
 ## Running
 
-All commands are run from the repository root. SLURM scripts are submitted with
-`sbatch`; partition names in the `#SBATCH` headers are cluster-specific.
+Requires Snakemake ≥ 8 with the `cluster-generic` executor plugin, and conda.
+From the repository root:
 
-| Step | Command |
-|---|---|
-| Reference link and index | `bash scripts/00_setup.sh` |
-| Adaptor and contamination screening | `sbatch scripts/01_contamination/run_fcs_adaptor.sh`<br>`sbatch scripts/01_contamination/run_fcs_gx_db_download.sh`<br>`sbatch scripts/01_contamination/run_fcs_gx_screen.sh` |
-| Remove contaminant contigs and their genes | `bash scripts/01_contamination/run_cleanup.sh` |
-| Assembly statistics | `python3 scripts/02_genome_qc/assembly_stats.py <fai> <out>` |
-| BUSCO | `sbatch scripts/02_genome_qc/run_busco.sh` |
-| k-mer QV and completeness | `sbatch scripts/02_genome_qc/run_merqury.sh` |
-| Genome size / heterozygosity | `bash scripts/02_genome_qc/run_genomescope2.sh` |
-| QUAST and JCVI synteny | `snakemake --profile profiles/slurm --use-conda` |
-| QUAST, comparison species | `sbatch scripts/02_genome_qc/run_quast_comparative.sh` |
-| Self-synteny | `sbatch scripts/03_synteny_ks/run_self_synteny.slurm` |
-| Ks | `sbatch scripts/03_synteny_ks/run_self_synteny_ks.slurm`<br>`sbatch scripts/03_synteny_ks/run_interspecies_ks.slurm` |
-| OrthoFinder inputs | `bash scripts/04_orthology_cafe5/prepare_proteins.sh` |
-| OrthoFinder (5 species) | `sbatch scripts/04_orthology_cafe5/run_orthofinder.slurm` |
-| OrthoFinder (6 species, with H. pinifolia) | `sbatch scripts/04_orthology_cafe5/run_orthofinder.slurm orthofinder_6species`<br>`python3 scripts/04_orthology_cafe5/pinifolia_orthogroup_stats.py results/orthology/orthofinder_6species/results/Results_*/Orthogroups/Orthogroups.txt` |
-| CAFE5 | `sbatch scripts/04_orthology_cafe5/run_cafe5.slurm` |
-| Enrichment | `bash scripts/04_orthology_cafe5/run_enrichment.sh` |
-| Hi-C contact map | `sbatch scripts/05_hic/run_hic.slurm` |
-| Figures | `python3 scripts/06_figures/<script>.py` (run `plot_circos_self.py` before `plot_self_dotplot.py`) |
-| GenBank submission | `bash scripts/07_genbank/run_table2asn.sh` |
+```bash
+snakemake --profile profiles/slurm
+```
 
-`run_table2asn.sh` needs NCBI `table2asn` on the `PATH` and a submission template
-(`TEMPLATE_SBT`, created at https://submit.ncbi.nlm.nih.gov/genbank/template/submission/).
+`snakemake --profile profiles/slurm -n` lists the jobs without running them.
+Single stages can be run by naming their final rule, e.g.
+`snakemake --profile profiles/slurm genome_qc_all` (`contamination_all`,
+`genome_qc_all`, `comparative_all`, `synteny_ks_all`, `orthology_all`, `hic_all`,
+`figures_all`, `genbank_all`).
+
+## Outputs
+
+```
+results/contamination/   cleaned assembly and annotation, FCS reports
+results/genome_qc/       assembly statistics, QUAST, BUSCO, Merqury, GenomeScope2
+results/comparative/     JCVI files, dot plots, macrosynteny plot, Ks
+results/orthology/       OrthoFinder, CAFE5, enrichment
+results/hic/             pairs, .cool and .mcool
+results/figures/         figures
+results/genbank/         submission files
+```
 
 ## Software
 
