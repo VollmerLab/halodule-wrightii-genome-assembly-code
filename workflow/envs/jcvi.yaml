@@ -2,7 +2,6 @@ name: jcvi
 channels:
   - conda-forge
   - bioconda
-  - defaults
 dependencies:
   - python>=3.9
   - setuptools<70  # pkg_resources absent in setuptools>=70; jcvi 1.4.25 requires it

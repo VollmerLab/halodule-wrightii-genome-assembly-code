@@ -79,11 +79,11 @@ results/genbank/         submission files
 | QUAST | 5.2.0 |
 | Merqury / Meryl | 1.3 / 1.4.1 |
 | GenomeScope2 | 2.0 |
-| JCVI (MCScan) | 1.4.25; Ks: 1.4.8 with MUSCLE 3.8.1551 and PAML |
+| JCVI (MCScan) | 1.4.25 (synteny and Ks); Ks with MUSCLE 3.8.1551, PAL2NAL and PAML yn00 |
 | OrthoFinder | 3.1.5 (DIAMOND 2.2.8, MUSCLE 5.3, FastTree 2.2.0) |
 | CAFE5 | 5.1.0 |
 | BWA / samtools | 0.7.17 / 1.18 |
-| pairtools / cooler | TBD / 0.10.4 |
+| pairtools / cooler | 1.1.2 / 0.10.4 |
 
 ## License
 

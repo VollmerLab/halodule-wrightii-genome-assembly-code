@@ -3,11 +3,16 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - python=3.10
-  - jcvi=1.4.8
+  - python=3.12
+  - setuptools<70  # pkg_resources absent in setuptools>=70; jcvi 1.4.25 requires it
   - muscle=3.8.1551
   - paml            # yn00 for Yang-Nielsen Ks
+  - pal2nal
   - last
-  - matplotlib
-  - numpy
+  - matplotlib-base
+  - numpy<2
   - scipy
+  - pip
+  - pip:
+    - biopython==1.78  # jcvi 1.4.25 ks uses Bio.Align.Applications (removed in later Biopython)
+    - jcvi==1.4.25
