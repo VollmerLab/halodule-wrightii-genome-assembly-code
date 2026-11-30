@@ -1,6 +1,4 @@
-executor: cluster-generic
-
-cluster-generic-submit-cmd:
+cluster:
   mkdir -p results/slurm_logs/{rule}/ &&
   sbatch
     --partition={resources.partition}
@@ -12,8 +10,8 @@ cluster-generic-submit-cmd:
     --error=results/slurm_logs/{rule}/{rule}-%j.err
     --parsable
 
-cluster-generic-cancel-cmd: scancel
-cluster-generic-cancel-nargs: 1000
+cluster-cancel: scancel
+cluster-cancel-nargs: 1000
 
 default-resources:
   - mem_mb=8000

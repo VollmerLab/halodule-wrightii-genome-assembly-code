@@ -45,7 +45,7 @@ By default they point to `data/`, `genomes/` and `tools/` in the repository (ign
 
 ## Running
 
-Requires Snakemake ≥ 8 with the `cluster-generic` executor plugin, and conda.
+Requires Snakemake 7 (run with 7.32.4) and conda.
 From the repository root:
 
 ```bash
