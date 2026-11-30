@@ -23,7 +23,7 @@ rule assembly_stats:
 
 rule quast:
     input:
-        assembly = REF,
+        assembly = CLEAN_ASSEMBLY,
     output:
         f"{QC_DIR}/quast/report.txt",
     params:
