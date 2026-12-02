@@ -103,7 +103,7 @@ for mrna_id, coords in mrna_exon_coords.items():
 
 print(f"  {len(intron_lengths):,} introns computed, median {np.median(intron_lengths):.0f} bp", flush=True)
 
-# ── Summary stats ──────────────────────────────────────────────────────────────
+# Summary stats 
 n_genes      = len(gene_lengths)
 n_mrnas      = len(mrna_lengths)
 n_exons      = len(exon_lengths)
@@ -120,7 +120,7 @@ print(f"  Exons:           {n_exons:,}  (median {med_exon:.0f} bp)")
 print(f"  Introns:         {n_introns:,} (median {med_intron:.0f} bp)")
 print(f"  Exons/transcript:{med_exons_pg:.1f} (median)")
 
-# ── Plot ───────────────────────────────────────────────────────────────────────
+# Plot 
 fig = plt.figure(figsize=(14, 10))
 gs  = fig.add_gridspec(2, 2, hspace=0.45, wspace=0.38)
 
