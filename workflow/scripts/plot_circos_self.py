@@ -24,7 +24,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from pycirclize import Circos
 
-# ── Paths ─────────────────────────────────────────────────────────────────────
+# Paths 
 JCVI_DIR   = "results/comparative/jcvi"
 FAI        = "resources/reference/halodule.chromosome.fa.fai"
 OUT_DIR    = "results/figures"
@@ -34,7 +34,7 @@ WINDOW    = 1_000_000   # 1 Mb density windows
 MIN_PAIRS = 10          # min anchor pairs per block to draw a ribbon
 os.makedirs(OUT_DIR, exist_ok=True)
 
-# ── 1. Chromosome sizes (SS1-20, the chromosome-scale scaffolds) ──────────────
+# 1. Chromosome sizes (SS1-20, the chromosome-scale scaffolds) 
 print("Loading chromosome sizes...", flush=True)
 halo_chrs = {}
 with open(FAI) as f:
@@ -49,7 +49,7 @@ halo_chrs = dict(sorted(halo_chrs.items(),
                         key=lambda x: int(x[0].replace("Superscaffold", ""))))
 print(f"  {len(halo_chrs)} scaffolds, {sum(halo_chrs.values())/1e9:.2f} Gb", flush=True)
 
-# ── 2. Gene positions ─────────────────────────────────────────────────────────
+# 2. Gene positions
 print("Loading BED...", flush=True)
 halo_bed = {}
 with open(os.path.join(JCVI_DIR, "halo.bed")) as f:
@@ -58,7 +58,7 @@ with open(os.path.join(JCVI_DIR, "halo.bed")) as f:
         if len(p) >= 4:
             halo_bed[p[3]] = (p[0], int(p[1]), int(p[2]))
 
-# ── 3. Homeologous blocks from the self-synteny anchors ──────────────────────
+# 3. Homeologous blocks from the self-synteny anchors 
 # Anchors format: `###` separates collinear blocks; each line is
 # `queryGene<TAB>subjectGene<TAB>score`.
 print("Loading intragenomic (homeologous) blocks...", flush=True)
@@ -120,7 +120,7 @@ n_intra = len(blocks) - n_inter
 print(f"  {len(blocks)} unique homeologous ribbons "
       f"({n_inter} between scaffolds, {n_intra} within a scaffold)", flush=True)
 
-# --- Homeologous scaffold pairing ------------------------------------------
+# Homeologous scaffold pairing 
 # Count ribbons per scaffold pair, then assign each scaffold its single best
 # partner.
 pair_counts = collections.Counter()
@@ -165,7 +165,7 @@ for i, (a, b) in enumerate(homeolog_pairs):
     pair_of[a] = i
     pair_of[b] = i
 
-# ── 4. Gene density ───────────────────────────────────────────────────────────
+# 4. Gene density 
 print("Computing gene density...", flush=True)
 gene_counts = {name: np.zeros(halo_chrs[name] // WINDOW + 1) for name in halo_chrs}
 for chrom, start, _end in halo_bed.values():
@@ -176,7 +176,7 @@ for chrom, start, _end in halo_bed.values():
         gene_counts[chrom][w] += 1
 gene_density = {name: gene_counts[name] / (WINDOW / 1e6) for name in halo_chrs}
 
-# ── 5. Repeat density (streaming ~1.6 GB) ─────────────────────────────────────
+# 5. Repeat density (streaming ~1.6 GB) 
 print("Computing repeat density (streaming ~1.6 GB — ~2 min)...", flush=True)
 repeat_bp = {name: np.zeros(halo_chrs[name] // WINDOW + 1) for name in halo_chrs}
 with open(REPEAT_GFF) as f:
@@ -215,7 +215,7 @@ repeat_density = {
     n: (repeat_bp[n] / WINDOW - _rmin) / max(_rmax - _rmin, 1e-6) for n in halo_chrs
 }
 
-# ── 6. Draw ───────────────────────────────────────────────────────────────────
+# 6. Draw 
 print("Drawing circos...", flush=True)
 circos = Circos({f"Hw_{n}": s for n, s in halo_chrs.items()}, space=1.2)
 sector_map = {s.name: s for s in circos.sectors}
