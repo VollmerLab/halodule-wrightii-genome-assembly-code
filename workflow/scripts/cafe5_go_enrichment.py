@@ -41,14 +41,14 @@ def bh_fdr(pvals):
     return out
 
 
-# --- 1. FDR-significant families -------------------------------------------
+# 1. FDR-significant families 
 fdr_sig = set()
 with open(fdr_tsv) as f:
     for row in csv.DictReader(f, delimiter="\t"):
         if row.get("significant_qFDR0.05", "n").strip().lower() == "y":
             fdr_sig.add(row["FamilyID"])
 
-# --- 2. H. wrightii branch change per family -------------------------------
+# 2. H. wrightii branch change per family 
 with open(change_tab) as f:
     header = f.readline().rstrip("\n").split("\t")
     hcol = next(i for i, c in enumerate(header) if c.startswith(SPECIES))
@@ -59,7 +59,7 @@ with open(change_tab) as f:
 
 driven = {fam for fam in fdr_sig if hw_change.get(fam, 0) > 0}
 
-# --- 3. Family -> H. wrightii genes ----------------------------------------
+# 3. Family -> H. wrightii genes 
 with open(ortho_tsv) as f:
     oh = f.readline().rstrip("\n").split("\t")
     scol = oh.index(SPECIES)
@@ -78,7 +78,7 @@ print(f"[families] FDR-sig={len(fdr_sig)}  H.wrightii-driven expansions(foregrou
 print(f"[families] background universe (orthogroups w/ H.wrightii gene)={len(bg_families)}")
 print(f"[genes]    genes in foreground families={sum(len(fam_genes[f]) for f in fg_families)}")
 
-# --- 4. Annotations --------------------------------------------------------
+# 4. Annotations 
 go_map, go_name = defaultdict(set), {}
 with open(go_xls) as f:
     for line in f:
@@ -160,7 +160,7 @@ go_sig = enrich(go_map, go_name, "GO")
 ipr_sig = enrich(ipr_map, ipr_name, "InterPro")
 pfam_sig = enrich(pfam_map, pfam_name, "Pfam")
 
-# --- 5. Figure: top enriched GO + InterPro terms ---------------------------
+# 5. Figure: top enriched GO + InterPro terms 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
