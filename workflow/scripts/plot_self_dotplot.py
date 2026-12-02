@@ -25,7 +25,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 short = lambda c: c.replace("Superscaffold", "Chr")
 long_ = lambda s: s.replace("Chr", "Superscaffold")
 
-# ── 1. Scaffold sizes and cumulative offsets (SS1-20) ────────────────────────
+# 1. Scaffold sizes and cumulative offsets (SS1-20) 
 chrs = {}
 with open(FAI) as f:
     for line in f:
@@ -41,7 +41,7 @@ for name, size in chrs.items():
 TOTAL = run
 print(f"{len(chrs)} scaffolds, {TOTAL/1e9:.2f} Gb", flush=True)
 
-# ── 2. Gene positions → global coordinate ────────────────────────────────────
+# 2. Gene positions → global coordinate 
 pos = {}
 with open(os.path.join(JCVI_DIR, "halo.bed")) as f:
     for line in f:
@@ -49,7 +49,7 @@ with open(os.path.join(JCVI_DIR, "halo.bed")) as f:
         if len(p) >= 4 and p[0] in offset:
             pos[p[3]] = (p[0], offset[p[0]] + (int(p[1]) + int(p[2])) // 2)
 
-# ── 3. Homeologous pairs (from the circos script's table) ────────────────────
+# 3. Homeologous pairs (from the circos script's table) 
 pair_of, pair_label = {}, {}
 with open(PAIRS_TSV) as f:
     for row in csv.DictReader(f, delimiter="\t"):
@@ -59,7 +59,7 @@ with open(PAIRS_TSV) as f:
         pair_label[i] = f'{row["scaffold_a"]}–{row["scaffold_b"]}'
 print(f"{len(pair_of)} homeologous pairs loaded", flush=True)
 
-# ── 4. Anchor pairs → points, classified ─────────────────────────────────────
+# 4. Anchor pairs → points, classified 
 # Anchors are symmetric (each pair appears in both directions), which is what makes the
 # plot symmetric about the diagonal — standard for a self dotplot, so keep both.
 diag_x, diag_y = [], []
@@ -87,7 +87,7 @@ n_homeo = sum(len(v[0]) for v in homeo.values())
 print(f"points: {len(diag_x)} same-scaffold, {n_homeo} homeologous, {len(other_x)} other",
       flush=True)
 
-# ── 5. Draw ──────────────────────────────────────────────────────────────────
+# 5. Draw 
 fig, ax = plt.subplots(figsize=(12, 12))
 cmap = plt.get_cmap("tab10")
 
