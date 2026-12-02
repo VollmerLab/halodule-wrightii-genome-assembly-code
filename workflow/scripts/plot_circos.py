@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from pycirclize import Circos
 
-# ── Paths ─────────────────────────────────────────────────────────────────────
+# Paths 
 JCVI_DIR   = "results/comparative/jcvi"
 FAI        = "resources/reference/halodule.chromosome.fa.fai"
 OUT_DIR    = "results/figures"
@@ -28,7 +28,7 @@ REPEAT_GFF = os.path.join(os.environ["HALODULE_ANNOTATION"], "01.repeat/all.gff"
 WINDOW     = 1_000_000   # 1 Mb density windows
 os.makedirs(OUT_DIR, exist_ok=True)
 
-# ── 1. H. wrightii chromosome sizes from FAI ──────────────────────────────────
+# 1. H. wrightii chromosome sizes from FAI 
 print("Loading chromosome sizes...", flush=True)
 halo_chrs = {}
 with open(FAI) as f:
@@ -43,7 +43,7 @@ halo_chrs = dict(sorted(halo_chrs.items(),
                          key=lambda x: int(x[0].replace("Superscaffold", ""))))
 total_halo = sum(halo_chrs.values())
 
-# ── 2. Gene BED files → position lookup ───────────────────────────────────────
+# 2. Gene BED files → position lookup 
 print("Loading BED files...", flush=True)
 def load_bed(path):
     d = {}
@@ -64,7 +64,7 @@ for chrom, start, end in cymo_bed.values():
 cymo_chrs = dict(sorted(cymo_chrs.items()))  # Chr01..Chr18
 total_cymo = sum(cymo_chrs.values())
 
-# ── 3. Synteny blocks from .anchors.simple ────────────────────────────────────
+# 3. Synteny blocks from .anchors.simple
 print("Loading synteny blocks...", flush=True)
 def load_blocks(path, qbed, sbed, qchr_ok, schr_ok):
     blocks = []
@@ -94,7 +94,7 @@ cymo_blocks = load_blocks(
     halo_bed, cymo_bed, hw_set, cn_set)
 print(f"  C. nodosa blocks: {len(cymo_blocks)}", flush=True)
 
-# ── 4. Gene density from halo.bed ─────────────────────────────────────────────
+# 4. Gene density from halo.bed 
 print("Computing gene density...", flush=True)
 gene_counts = {name: np.zeros(halo_chrs[name] // WINDOW + 1) for name in halo_chrs}
 for chrom, start, end in halo_bed.values():
@@ -104,7 +104,7 @@ for chrom, start, end in halo_bed.values():
         gene_counts[chrom][w] += 1
 gene_density = {name: gene_counts[name] / (WINDOW / 1e6) for name in halo_chrs}
 
-# ── 5. Repeat density from all.gff (streaming) ────────────────────────────────
+# 5. Repeat density from all.gff (streaming) 
 print("Computing repeat density (streaming ~1.6 GB — ~2 min)...", flush=True)
 repeat_bp = {name: np.zeros(halo_chrs[name] // WINDOW + 1) for name in halo_chrs}
 with open(REPEAT_GFF) as f:
@@ -143,7 +143,7 @@ repeat_density = {
     for name in halo_chrs
 }
 
-# ── 6. Scale sectors to proportional arcs ────────────────────────────────────
+# 6. Scale sectors to proportional arcs 
 # Target: Hw ~70%, Cn ~30%, gaps ~5%. Keep Hw at real bp; scale Cn.
 cn_scale = (total_halo * 0.30) / total_cymo
 gap_size = int(total_halo * 0.025)
@@ -156,7 +156,7 @@ for name, size in cymo_chrs.items():
     sectors[f"Cn_{name}"] = max(1, int(size * cn_scale))
 sectors["gap2"] = gap_size
 
-# ── 7. Draw with pycirclize ───────────────────────────────────────────────────
+# 7. Draw with pycirclize 
 print("Drawing circos...", flush=True)
 circos = Circos(sectors, space=0.3)
 sector_map = {s.name: s for s in circos.sectors}
@@ -223,7 +223,7 @@ for qc, qs, qe, sc, ss, se, score in cymo_blocks:
     except Exception:
         pass
 
-# ── 8. Save ───────────────────────────────────────────────────────────────────
+# 8. Save 
 fig = circos.plotfig(figsize=(16, 16))
 
 # Species group labels (arc annotations)
