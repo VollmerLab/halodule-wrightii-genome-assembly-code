@@ -17,7 +17,7 @@ STATS_F  = os.path.join("results/orthology/orthofinder/results/Results_final/",
 OUT_DIR  = "results/figures"
 os.makedirs(OUT_DIR, exist_ok=True)
 
-# ── Parse statistics table ─────────────────────────────────────────────────────
+# Parse statistics table 
 with open(STATS_F) as f:
     header = f.readline().strip().split('\t')
     rows = {}
@@ -63,7 +63,7 @@ labels = [LABELS[sp] for sp in species_order]
 colors = [COLORS[sp] for sp in species_order]
 x = np.arange(len(species_order))
 
-# ── Figure ─────────────────────────────────────────────────────────────────────
+# Figure 
 fig = plt.figure(figsize=(14, 10))
 gs  = gridspec.GridSpec(2, 2, figure=fig, hspace=0.45, wspace=0.35)
 
