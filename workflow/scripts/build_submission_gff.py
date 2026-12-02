@@ -53,9 +53,8 @@ def fmt_attrs(d):
     return ";".join(f"{k}={gff3_escape(str(v))}" for k, v in d.items() if v is not None)
 
 
-# ---------------------------------------------------------------------------
 # 1. Sequence region lengths, excluding the contaminant contigs.
-# ---------------------------------------------------------------------------
+
 seq_lengths = {}
 with open(FAI) as f:
     for line in f:
@@ -65,10 +64,10 @@ with open(FAI) as f:
         seq_lengths[p[0]] = int(p[1])
 print(f"[1] {len(seq_lengths):,} sequences from .fai (3 contamination contigs excluded)")
 
-# ---------------------------------------------------------------------------
+
 # 2. Functional annotation lookup: mRNA id -> product string.
 #    Swissprot description, else NR, else "hypothetical protein".
-# ---------------------------------------------------------------------------
+
 def truncate_secondary_hits(desc):
     # NR/TrEMBL titles can concatenate several hits ("<desc> [sp] &gt;ACC <desc2> ...");
     # keep only the first.
@@ -229,9 +228,9 @@ with open(FUN_ANN, encoding="utf-8", errors="replace") as f:
         # else: "hypothetical protein" at write time
 print(f"[2] {len(product_lookup):,} mRNAs with a Swissprot/NR-derived product name")
 
-# ---------------------------------------------------------------------------
+
 # 3. Parse the cleaned protein-coding GFF3 into gene -> children.
-# ---------------------------------------------------------------------------
+
 genes = {}        # gene_id -> gene feature dict (seqid, start, end, strand, line_fields)
 mrnas_of = defaultdict(list)   # gene_id -> [mrna_id, ...]
 children_of = defaultdict(list)  # mrna_id -> [(featuretype, fields, attrs), ...]
@@ -260,11 +259,11 @@ with open(PROTEIN_GFF3) as f:
 
 print(f"[3] {len(genes):,} protein-coding genes, {len(mrna_feat):,} mRNAs parsed")
 
-# ---------------------------------------------------------------------------
+
 # 3b. Drop single-isoform genes whose only mRNA has a CDS structure identical
 #     to an isoform of another gene (duplicate features); the isoform is kept
 #     under the other gene.
-# ---------------------------------------------------------------------------
+
 def cds_signature(mid):
     seqid = mrna_feat[mid]["seqid"]
     coords = tuple(sorted((int(s), int(e)) for (ftype, _s, _so, s, e, _sc, _st, _ph, _a) in children_of[mid] if ftype == "CDS"))
@@ -313,9 +312,9 @@ def overlaps_cds(seqid, start, end):
     return False
 
 
-# ---------------------------------------------------------------------------
+
 # 4. Parse ncRNA GFFs -> single-exon genes, one RNA child each.
-# ---------------------------------------------------------------------------
+
 ncrna_genes = []  # list of dicts: seqid,start,end,strand,rna_type,product,source
 n_trna_nonstandard = 0
 n_trna_cds_overlap = 0
@@ -425,10 +424,10 @@ print(f"[4] {len(ncrna_genes):,} ncRNA genes loaded (tRNA/rRNA/snRNA/miRNA); "
       f"excluded {n_trna_nonstandard} non-standard-AA tRNAs (Undet/Sup) and "
       f"{n_trna_cds_overlap} tRNAs overlapping a CDS")
 
-# ---------------------------------------------------------------------------
+
 # 5. Assign locus_tags in genomic order: protein-coding genes first, then
 #    ncRNA genes, continuing the same numbering.
-# ---------------------------------------------------------------------------
+
 gene_order = sorted(genes.keys(), key=lambda g: (genes[g]["seqid"], genes[g]["start"]))
 ncrna_genes.sort(key=lambda g: (g["seqid"], g["start"]))
 
@@ -444,9 +443,9 @@ for g in ncrna_genes:
 print(f"[5] {n:,} locus_tags assigned ({LOCUS_PREFIX}_000001..{LOCUS_PREFIX}_{n:06d}); "
       f"ncRNA genes start at {LOCUS_PREFIX}_{ncrna_locus_start+1:06d}")
 
-# ---------------------------------------------------------------------------
+
 # 6. Write the output GFF3.
-# ---------------------------------------------------------------------------
+
 lines = ["##gff-version 3"]
 for seqid in sorted(seq_lengths):
     lines.append(f"##sequence-region {seqid} 1 {seq_lengths[seqid]}")
